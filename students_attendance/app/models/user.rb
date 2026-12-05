@@ -39,5 +39,3 @@ class User < ApplicationRecord
     presence? && presenceUntil.present? && presenceUntil.future?
   end
 end
-
-end
