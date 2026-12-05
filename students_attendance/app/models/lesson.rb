@@ -27,6 +27,17 @@ class Lesson < ApplicationRecord
   validate :correct_time_range
   validate :correct_teacher_role
 
+  scope :ongoing, ->(at = Time.current) {
+    where("starts_at <= :t AND ends_at >= :t", t: at)
+  }
+  def self.current_for(user, at = Time.current)
+    ongoing(at).where(
+      "EXISTS (SELECT 1 FROM lesson_students ls
+                  WHERE ls.lesson_id = lessons.id AND ls.student_id = :uid)",
+      uid: user.id
+    ).order(starts_at: :desc).first
+  end
+
   private
 
   def correct_time_range
