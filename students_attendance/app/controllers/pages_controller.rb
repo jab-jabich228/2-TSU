@@ -1,7 +1,18 @@
 require 'csv'
 class PagesController < ApplicationController
+  allow_unauthenticated_access only: [:login, :register, :create_user]
+
   def register
     @groups = Group.all
+  end
+  def create_user
+    user = User.new(params.require(:user).permit(:full_name, :email_address, :login, :password, :role, :group_id))
+    if user.save
+      start_new_session_for(user)
+      redirect_to pages_schedule_path
+    else
+      redirect_to pages_register_path
+    end
   end
 
   def login
@@ -11,13 +22,44 @@ class PagesController < ApplicationController
     @lessons = Lesson.all
   end
 
+  def update_attendance
+    lesson = Lesson.find(params[:lesson_id])
+    present_ids = params[:present_studIds] || []
+
+    lesson.groups.each do |group|
+      group.students.each do |student|
+        att = Attendance.find_or_initialize_by(lesson: lesson, student: student)
+        if present_ids.include?(student.id.to_s)
+          att.checked_in_at ||= Time.current
+          att.attendance_method ||= "manual"
+          att.status = "confirmed"
+          att.save
+        elsif att.persisted?
+          att.update(status: "rejected")
+        end
+      end
+    end
+
+    redirect_to pages_teacher_lesson_path(id: lesson.id)
+  end
+
   def teacher_lesson
-    @lesson = params[:id] ? Lesson.fing(params[:id]) : Lesson.first
+    @lesson = params[:id] ? Lesson.find(params[:id]) : Lesson.first
     @groups = @lesson ? @lesson.groups : []
   end
 
   def student_checkin
     @lesson = params[:id] ? Lesson.find(params[:id]) : Lesson.first
+  end
+
+  def checkin
+    lesson = Lesson.find(params[:lesson_id])
+    att = Attendance.find_or_initialize_by(lesson: lesson, student: Current.user)
+    att.checked_in_at = Time.current
+    att.attendance_method = "automatic"
+    att.status = "pending"
+    att.save
+    redirect_to pages_student_checkin_path(id: lesson.id)
   end
 
   def export
@@ -39,7 +81,7 @@ class PagesController < ApplicationController
       att.student.full_name,
       att.status,
       att.checked_in_at,
-      att.method
+      att.attendance_method
     ]
   end
     csv_data = "\uFEFF" + CSV.generate(col_sep: ";") do |csv|

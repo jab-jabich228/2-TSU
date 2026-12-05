@@ -9,10 +9,10 @@
 </form>
 <hr>
 
-<form action="/lessons/<%= @lesson.id%>/update_attendance" method="post">
-    <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+<%=form_with url:"/pages/update_attendance", method: :post do%>
+    <input type="hidden" name="lesson_id" value="<%= @lesson.id %>">
     <% @groups.each do |group|%>
-    <h2>Група: <%= group.name%></h2>
+    <h2>Группа: <%= group.name%></h2>
     <table border="1" cellpadding="5" cellspacing="0">
         <thead>
             <tr>
@@ -23,15 +23,15 @@
             </tr>
         </thead>
         <tbody>
-            <% group.users.each do |student| %>
+            <% group.students.each do |student| %>
                 <% attendance = Attendance.find_by(lesson: @lesson, student: student)%>
                 <tr>
                     <td align="center">
-                        <input type="checkbox" name="present_studIds[]" value="<%= student.id%>" <%= "checked" if attendance && attendance.status == "present"%>>
+                        <input type="checkbox" name="present_studIds[]" value="<%= student.id%>" <%= "checked" if attendance&.pending? || attendance&.confirmed?%>>
                     </td>
                     <td><%= student.full_name%></td>
                     <td><%= attendance&.checked_in_at%></td>
-                    <td><%= attendance&.method%></td>
+                    <td><%= attendance&.attendance_method%></td>
                 </tr>
             <% end%>
         </tbody>
@@ -39,4 +39,4 @@
 <%end%>
 <br>
 <button type="submit">Сохранить изменения</button>
-</form>
+<%end%>

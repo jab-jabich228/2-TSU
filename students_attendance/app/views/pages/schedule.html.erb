@@ -3,8 +3,8 @@
 <table border="1" cellpadding="6" cellspacing="0">
     <thead>
         <tr>
-            <th>Пара</th>
-            <th>Время</th>
+            <th>Начало</th>
+            <th>Конец</th>
             <th>Дисциплина</th>
             <th>Вид</th>
             <th>Аудитория</th>
@@ -20,9 +20,10 @@
                 <td><%= t.subject%></td>
                 <td><%= t.lesson_type%></td>
                 <td><%= t.room.number%></td>
+                <td><%= t.groups.map(&:name).join(", ") %></td>
                 <td>
-                    <%= link_to "Ведомость", pages_teacher_lesson_path%> |
-                    <%= link_to "Отметиться", pages_student_checkin_path %>
+                <%= link_to "Ведомость", pages_teacher_lesson_path(id: t.id) %> |
+                <%= link_to "Отметиться", pages_student_checkin_path(id: t.id) %>
                 </td>
             </tr>
         <%end%>

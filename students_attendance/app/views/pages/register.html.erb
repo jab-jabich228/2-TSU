@@ -1,6 +1,6 @@
 <h1>Регистрация</h1>
 
-<form action="/register" method="post">
+<%=form_with url:"/pages/create_user", method: :post do>
     <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
     <p>
         <label>ФИО:
@@ -21,7 +21,7 @@
         </label>
     </p>
     <p>
-        </label>Пароль:
+        <label>Пароль:
             <br>
             <input type="password" name="user[password]" required>
         </label>
@@ -29,8 +29,8 @@
     <p>
         Ваша роль:
         <br>
-        <label><input type="radio" name="user[role]" value="0" checked> Студент</label>
-        <label><input type="radio" name="user[role]" value="1"> Преподаватель</label>
+        <label><input type="radio" name="user[role]" value="student" checked> Студент</label>
+        <label><input type="radio" name="user[role]" value="teacher"> Преподаватель</label>
     </p>
     <p>
         <label>Ваша группа (если вы студент):
@@ -44,6 +44,6 @@
         </label>
     </p>
     <button type="submit">Зарегестрироваться</button>
-</form>
+<%end%>
 
 <p><%=link_to "Если у вас уже есть аккаунт, войдите [->]", pages_login_path %></p>
