@@ -1,0 +1,15 @@
+<h1>Выгрузка данных</h1>
+
+<form action="/pages/download_csv" method="get" data-turbo="false">
+    <p>
+        <label>Группа:<br>
+            <select name="group_id">
+                <option value="all">Все группы</option>
+                <% @groups.each do |group|%>
+                    <option value="<%= group.id%>"><%= group.name%></option>
+                <%end%>
+            </select>
+        </label>
+    </p>
+    <button type="submit">Скачать отчет</button>
+</form>

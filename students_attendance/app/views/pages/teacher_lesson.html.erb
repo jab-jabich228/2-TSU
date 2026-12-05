@@ -1,0 +1,42 @@
+<h1>Текущая пара</h1>
+
+<p>
+    Дисциплина: <%= @lesson.subject%> (<%= @lesson.lesson_type%>) | Время: <%= @lesson.starts_at %> – <%= @lesson.ends_at %> | Аудитория: <%= @lesson.room.number%>
+</p>
+
+<form action="/pages/download_csv" method="get" data-turbo="false">
+    <button type="submit">Выгрузить данные</button>
+</form>
+<hr>
+
+<form action="/lessons/<%= @lesson.id%>/update_attendance" method="post">
+    <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+    <% @groups.each do |group|%>
+    <h2>Група: <%= group.name%></h2>
+    <table border="1" cellpadding="5" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Присутствие</th>
+                <th>ФИО</th>
+                <th>Время отметки</th>
+                <th>Способ</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% group.users.each do |student| %>
+                <% attendance = Attendance.find_by(lesson: @lesson, student: student)%>
+                <tr>
+                    <td align="center">
+                        <input type="checkbox" name="present_studIds[]" value="<%= student.id%>" <%= "checked" if attendance && attendance.status == "present"%>>
+                    </td>
+                    <td><%= student.full_name%></td>
+                    <td><%= attendance&.checked_in_at%></td>
+                    <td><%= attendance&.method%></td>
+                </tr>
+            <% end%>
+        </tbody>
+    </table>
+<%end%>
+<br>
+<button type="submit">Сохранить изменения</button>
+</form>
