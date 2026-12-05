@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  subject: MyString
+  lesson_type: MyString
+  starts_at: 2026-12-05 16:33:28
+  ends_at: 2026-12-05 16:33:28
+  teacher: one
+  room: one
+  status: MyString
+
+two:
+  subject: MyString
+  lesson_type: MyString
+  starts_at: 2026-12-05 16:33:28
+  ends_at: 2026-12-05 16:33:28
+  teacher: two
+  room: two
+  status: MyString

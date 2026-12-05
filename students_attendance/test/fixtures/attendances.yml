@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  student: one
+  lesson: one
+  checked_in_at: 2026-12-05 16:36:57
+  method: MyString
+  status: MyString
+  confirmed_at: 2026-12-05 16:36:57
+
+two:
+  student: two
+  lesson: two
+  checked_in_at: 2026-12-05 16:36:57
+  method: MyString
+  status: MyString
+  confirmed_at: 2026-12-05 16:36:57
