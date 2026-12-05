@@ -1,0 +1,17 @@
+<h1>Отметка на паре</h1>
+
+<p>Студент: <%= Current.user.full_name %> (Группа: <%=Current.user.group.name %>)</p>
+<hr>
+
+<h2>Текущая пара:</h2>
+<ul>
+  <li>Дисциплина: <%= @lesson.subject %> (<%= @lesson.lesson_type%>)</li>
+  <li>Время: <%= @lesson.starts_at %> – <%= @lesson.ends_at%></li>
+  <li>Аудитория: <%= @lesson.room.building %>-<%= @lesson.room.number %></li>
+  <li>Преподаватель: <%= @lesson.teacher.full_name%></li>
+</ul>
+
+<%= form_with url:"/attendances", method: :post do %>
+  <input type="hidden" name="lesson_id" value="<%= @lesson.id%>">
+  <button type="submit">Я тут</button>
+<% end %>

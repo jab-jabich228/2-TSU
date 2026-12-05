@@ -5,6 +5,19 @@ Rails.application.routes.draw do
     post "presence", to: "presence#mark"
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  root "pages#login"
+  get "pages/register"
+  get "pages/login"
+  get "pages/schedule"
+  get "pages/teacher_lesson"
+  get "pages/student_checkin"
+  get "pages/export"
+  get "pages/download_csv"
+  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+
+  post "register", to: "registrations#create"
+  post "attendances", to: "attendances#create"
+  post "lessons/:id/update_attendance", to: "lessons#update_attendance"
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
