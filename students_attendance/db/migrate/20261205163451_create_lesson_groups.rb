@@ -6,5 +6,7 @@ class CreateLessonGroups < ActiveRecord::Migration[8.1]
 
       t.timestamps
     end
+
+    add_index :lesson_groups, [:lesson_id, :group_id], unique: true
   end
 end
