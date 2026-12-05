@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   resources :passwords, param: :token
   namespace :api do
     post "presence", to: "presence#mark"
+    post "session",  to: "session#create"
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
