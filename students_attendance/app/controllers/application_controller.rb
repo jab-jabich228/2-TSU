@@ -5,4 +5,14 @@ class ApplicationController < ActionController::Base
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
+
+  private
+
+  def require_teacher
+    head :forbidden unless Current.user&.teacher?
+  end
+
+  def require_student
+    head :forbidden unless Current.user&.student?
+  end
 end
