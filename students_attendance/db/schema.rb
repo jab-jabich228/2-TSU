@@ -100,6 +100,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_214136) do
     t.string "role", default: "student", null: false
     t.integer "group_id"
     t.string "external_id"
+    t.string "apiToken"
+    t.boolean "presence", default: false, null: false
+    t.datetime "presenceUntil"
+    t.datetime "lastSeen"
+    t.index ["apiToken"], name: "index_users_on_apiToken", unique: true
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["group_id"], name: "index_users_on_group_id"
     t.index ["login"], name: "index_users_on_login", unique: true

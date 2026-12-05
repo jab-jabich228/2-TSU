@@ -24,4 +24,20 @@ class User < ApplicationRecord
   validates :group, presence: true, if: :student?
   validates :group, absence: true, if: :teacher?
   validates :password, length: { minimum: 8 }, allow_nil: true
+
+  PRESENCE_TTL = 10.minutes
+
+  def markPresence!
+    update!(
+      presence: true,
+      presenceUntil: PRESENCE_TTL.from_now,
+      lastSeen: Time.current
+    )
+  end
+
+  def presenceNow?
+    presence? && presenceUntil.present? && presenceUntil.future?
+  end
+end
+
 end
