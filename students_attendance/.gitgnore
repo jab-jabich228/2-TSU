@@ -1,0 +1,20 @@
+# Rails secrets
+/config/master.key
+/config/credentials/*.key
+.env
+.env.*
+!.env.example
+
+# Temporary files
+/log/*
+/tmp/*
+/storage/*
+!/log/.keep
+!/tmp/.keep
+!/storage/.keep
+
+# Dependencies
+/node_modules/
+/.bundle/
+/vendor/bundle/0
+

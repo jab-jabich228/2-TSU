@@ -1,0 +1,31 @@
+
+# Rails secrets
+/config/master.key
+/config/credentials/*.key
+.env
+.env.*
+!.env.example
+
+# Logs and temporary files
+/log/*
+/tmp/*
+/storage/*
+!/log/.keep
+!/tmp/.keep
+!/storage/.keep
+
+# Dependencies
+/node_modules/
+/.bundle/
+/vendor/bundle/
+
+# Local databases
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+
+# Editors and system files
+/.idea/
+/.vscode/
+.DS_Store
+.gitgnire
