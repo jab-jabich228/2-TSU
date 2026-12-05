@@ -10,12 +10,12 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_163657) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_214136) do
   create_table "attendances", force: :cascade do |t|
     t.integer "student_id", null: false
     t.integer "lesson_id", null: false
     t.datetime "checked_in_at", null: false
-    t.string "method", null: false
+    t.string "attendance_method", null: false
     t.string "status", default: "pending", null: false
     t.datetime "confirmed_at"
     t.datetime "created_at", null: false
@@ -23,7 +23,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_163657) do
     t.index ["lesson_id"], name: "index_attendances_on_lesson_id"
     t.index ["student_id", "lesson_id"], name: "index_attendances_on_student_id_and_lesson_id", unique: true
     t.index ["student_id"], name: "index_attendances_on_student_id"
-    t.check_constraint "method IN ('automatic', 'manual')", name: "attendances_valid_method"
+    t.check_constraint "attendance_method IN ('automatic', 'manual')", name: "attendances_valid_method"
     t.check_constraint "status IN ('pending', 'confirmed', 'rejected')", name: "attendances_valid_status"
   end
 
