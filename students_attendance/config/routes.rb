@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  root "pages#login"
+
   resource :session
   resources :passwords, param: :token
   namespace :api do
@@ -20,8 +22,18 @@ Rails.application.routes.draw do
   post "attendances", to: "attendances#create"
   post "lessons/:id/update_attendance", to: "lessons#update_attendance"
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  get "pages/register"
+  get "pages/login"
+  get "pages/schedule"
+  get "pages/teacher_lesson"
+  get "pages/student_checkin"
+  get "pages/export"
+  get "pages/download_csv"
+
+  post "register", to: "registrations#create"
+  post "attendances", to: "attendances#create"
+  post "lessons/:id/update_attendance", to: "lessons#update_attendance"
+
   get "up" => "rails/health#show", as: :rails_health_check
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
