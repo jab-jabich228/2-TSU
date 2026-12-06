@@ -20,6 +20,7 @@ Rails.application.routes.draw do
   post "register", to: "registrations#create"
   post "attendances", to: "attendances#create"
   post "lessons/:id/update_attendance", to: "lessons#update_attendance"
+  post "pages/update_attendance"
 
   get "up" => "rails/health#show", as: :rails_health_check
 end

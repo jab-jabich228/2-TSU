@@ -11,7 +11,7 @@
   <li>Преподаватель: <%= @lesson.teacher.full_name%></li>
 </ul>
 
-<%= form_with url:"/attendances", method: :post do %>
+<%= form_with url:"/pages/checkin", method: :post do %>
   <input type="hidden" name="lesson_id" value="<%= @lesson.id%>">
   <button type="submit">Я тут</button>
 <% end %>

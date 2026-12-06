@@ -9,12 +9,42 @@ class PagesController < ApplicationController
   def register
     @groups = Group.order(:name)
   end
+  def create_user
+    user = User.new(params.require(:user).permit(:full_name, :email_address, :login, :password, :role, :group_id))
+    if user.save
+      start_new_session_for(user)
+      redirect_to pages_schedule_path
+    else
+      redirect_to pages_register_path
+    end
+  end
 
   def login
   end
 
   def schedule
     @lessons = available_lessons.order(:starts_at)
+  end
+
+  def update_attendance
+    lesson = Lesson.find(params[:lesson_id])
+    present_ids = params[:present_studIds] || []
+
+    lesson.groups.each do |group|
+      group.students.each do |student|
+        att = Attendance.find_or_initialize_by(lesson: lesson, student: student)
+        if present_ids.include?(student.id.to_s)
+          att.checked_in_at ||= Time.current
+          att.attendance_method ||= "manual"
+          att.status = "confirmed"
+          att.save
+        elsif att.persisted?
+          att.update(status: "rejected")
+        end
+      end
+    end
+
+    redirect_to pages_teacher_lesson_path(id: lesson.id)
   end
 
   def teacher_lesson
@@ -31,6 +61,16 @@ class PagesController < ApplicationController
     return head :not_found unless @lesson
 
     @attendance = @lesson.attendances.find_by(student: Current.user)
+  end
+
+  def checkin
+    lesson = Lesson.find(params[:lesson_id])
+    att = Attendance.find_or_initialize_by(lesson: lesson, student: Current.user)
+    att.checked_in_at = Time.current
+    att.attendance_method = "automatic"
+    att.status = "pending"
+    att.save
+    redirect_to pages_student_checkin_path(id: lesson.id)
   end
 
   def export
