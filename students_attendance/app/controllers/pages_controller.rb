@@ -49,3 +49,22 @@ class PagesController < ApplicationController
     send_data csv_data, filename: "attendance_#{Date.today}.csv", type: "text/csv; charset=utf-8"
   end
 end
+
+  private
+
+  def available_lessons
+    if Current.user.teacher?
+      Current.user.taught_lessons
+    else
+      Lesson.joins(:lesson_groups).where(lesson_groups: { group_id: Current.user.group_id }).distinct
+    end
+  end
+
+  def find_lesson
+    if params[:id].present?
+      available_lessons.find(params[:id])
+    else
+      available_lessons.order(:starts_at).first
+    end
+  end
+end
