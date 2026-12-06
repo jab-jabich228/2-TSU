@@ -21,6 +21,7 @@ Rails.application.routes.draw do
   post "attendances", to: "attendances#create"
   post "lessons/:id/update_attendance", to: "lessons#update_attendance"
   post "pages/update_attendance"
+  post "pages/checkin"
 
   get "up" => "rails/health#show", as: :rails_health_check
 end
