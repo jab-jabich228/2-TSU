@@ -1,0 +1,49 @@
+<h1>Регистрация</h1>
+
+<form action="/register" method="post">
+    <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+    <p>
+        <label>ФИО:
+            <br>
+            <input type="text" name="user[full_name]" required>
+        </label>
+    </p>
+    <p>
+        <label>Email:
+            <br>
+            <input type="email" name="user[email_address]" required>
+        </label>
+    </p>
+    <p>
+        <label>Логин:
+            <br>
+            <input type="text" name="user[login]" required>
+        </label>
+    </p>
+    <p>
+        <label>Пароль:
+            <br>
+            <input type="password" name="user[password]" required>
+        </label>
+    </p>
+    <p>
+        Ваша роль:
+        <br>
+        <label><input type="radio" name="user[role]" value="0" checked> Студент</label>
+        <label><input type="radio" name="user[role]" value="1"> Преподаватель</label>
+    </p>
+    <p>
+        <label>Ваша группа (если вы студент):
+            <br>
+            <select name="user[group_id]">
+                <option value="">Выберите группу</option>
+                <% @groups.each do |group| %>
+                    <option value="<%= group.id%>"><%= group.name%></option>
+                <% end %>
+            </select>
+        </label>
+    </p>
+    <button type="submit">Зарегистрироваться</button>
+</form>
+
+<p><%=link_to "Если у вас уже есть аккаунт, войдите [->]", pages_login_path %></p>

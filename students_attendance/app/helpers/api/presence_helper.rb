@@ -1,0 +1,2 @@
+module Api::PresenceHelper
+end
