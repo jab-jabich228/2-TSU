@@ -13,9 +13,10 @@ class User < ApplicationRecord
 
   belongs_to :group, optional: true
 
-  has_many :taught_lessons, class_name: "Lesson", foreign_key: :teacher_id
-  has_many :attendances, foreign_key: :student_id
-  has_many :lesson_students, foreign_key: :student_id
+  has_many :taught_lessons, class_name: "Lesson", foreign_key: :teacher_id, dependent: :restrict_with_error
+  has_many :attendances, foreign_key: :student_id, dependent: :destroy
+  has_many :lesson_students, foreign_key: :student_id, dependent: :delete_all
+  has_many :presence_marks, dependent: :delete_all
   has_many :expected_lessons, through: :lesson_students, source: :lesson
 
   validates :email_address, presence: true, uniqueness: true

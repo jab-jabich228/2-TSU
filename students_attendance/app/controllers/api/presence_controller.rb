@@ -5,17 +5,25 @@ class Api::PresenceController < ActionController::API
     lesson = Lesson.current_for(user)
     fully = PresenceMark.find_by(device_id: device_id, lesson: lesson)
     if fully && fully.user_id != user.id
-      return render json: { error: "device_already_used" }
+      return render json: { error: "device_already_used" }, status: :conflict
     end
 
     begin
-      PresenceMark.create!(user: user, lesson: lesson,
-                           device_id: device_id, marked_at: Time.current)
+      PresenceMark.create!(user: user, lesson: lesson, device_id: device_id, marked_at: Time.current)
     rescue ActiveRecord::RecordNotUnique
-      mark = PresenceMark.find_by(device_id: device_id, lesson: lesson)
-      if mark.nil? || mark.user_id != user.id
-        return render json: { error: "device_already_used" }
+      unless PresenceMark.exists?(user_id: user.id, lesson_id: lesson.id)
+        return render json: { error: "device_already_used" }, status: :conflict
       end
+    end
+    attendance = lesson.attendances.find_or_initialize_by(student: user)
+
+    unless attendance.persisted?
+      attendance.assign_attributes(
+        checked_in_at: Time.current,
+        attendance_method: "automatic",
+        status: "confirmed"
+      )
+      attendance.save!
     end
     user.markPresence!
     render json: {

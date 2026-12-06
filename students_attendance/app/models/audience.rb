@@ -1,5 +1,5 @@
 class Audience < ApplicationRecord
-  has_many :lessons, foreign_key: :room_id
+  has_many :lessons, foreign_key: :room_id, dependent: :restrict_with_error
 
   normalizes :number, with: ->(n) {n.strip.downcase}
 

@@ -19,7 +19,7 @@
                 <td><%= t.ends_at%></td>
                 <td><%= t.subject%></td>
                 <td><%= t.lesson_type%></td>
-                <td><%= t.room.number%></td>
+                <td><%= "#{t.room.building}-#{t.room.number}" %></td>
                 <td><%= t.groups.map(&:name).join(", ") %></td>
                 <td>
                 <%= link_to "Ведомость", pages_teacher_lesson_path(id: t.id) %> |

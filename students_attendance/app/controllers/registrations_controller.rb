@@ -15,6 +15,7 @@ class RegistrationsController < ApplicationController
       redirect_to root_path, notice: "Registration successful"
     else
       @groups = Group.order(:name)
+      flash.now[:alert] = @user.errors.full_messages.to_sentence
       render :new, status: :unprocessable_entity
     end
   end

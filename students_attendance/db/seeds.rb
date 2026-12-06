@@ -1,58 +1,103 @@
-# Тестовые данные. Группы
-group1 = Group.find_or_create_by!(name: "ПИбд-2412б")
-group2 = Group.find_or_create_by!(name: "ПИбд-2413б")
+# Демо-данные для проверки системы присутствия.
+# Скрипт идемпотентен: записи находятся по ключевым полям и обновляются при повторном запуске.
+# Повторный запуск не меняет уже выданные API-токены.
+# Запуск: bin/rails db:seed
 
-# аудитория
-room1 = Audience.find_or_create_by!(number: "302", building: "1")
-room2 = Audience.find_or_create_by!(number: "302а", building: "1")
+password = "Demo12345!"
 
-# преподаватель
-teacher = User.find_or_create_by!(email_address: "teacher@example.com") do |u|
-  u.login = "teacher"
-  u.full_name = "Алексей Смирнов"
-  u.password = "Demo12345!"
-  u.role = "teacher"
+# Группы
+group_a = Group.find_or_create_by!(name: "Пиб-2606а")
+group_b = Group.find_or_create_by!(name: "Пиб-2606б")
+
+# Аудитории (корпус УЛК)
+room_301 = Audience.find_or_create_by!(building: "УЛК", number: "301")
+room_202 = Audience.find_or_create_by!(building: "УЛК", number: "202")
+
+# Преподаватель
+teacher = User.find_or_initialize_by(email_address: "teacher@example.com")
+teacher.assign_attributes(
+  login: "teacher",
+  full_name: "Алексей Смирнов",
+  role: "teacher",
+  password: password,
+  password_confirmation: password
+)
+teacher.save!
+
+# Студенты: 3 в группе А, 2 в группе Б
+students = [
+  [ "Петров Иван",     "petrov",     group_a ],
+  [ "Кузнецова Мария", "kuznetsova", group_a ],
+  [ "Соколов Дмитрий", "sokolov",    group_a ],
+  [ "Смирнова Анна",   "smirnova",   group_b ],
+  [ "Волков Алексей",  "volkov",     group_b ]
+].map do |full_name, login, group|
+  student = User.find_or_initialize_by(login: login)
+  student.assign_attributes(
+    email_address: "#{login}@example.com",
+    full_name: full_name,
+    role: "student",
+    group: group,
+    password: password,
+    password_confirmation: password
+  )
+  student.save!
+  student
 end
 
-# студенты
-student1 = User.find_or_create_by!(email_address: "student1@example.com") do |u|
-  u.login = "student1"
-  u.full_name = "Иван Иванов"
-  u.password = "Demo12345!"
-  u.role = "student"
-  u.group = group1
+# Пары: «Базы данных» в УЛК-301 у группы А, «Программирование на Ruby» в УЛК-202 у группы Б.
+# Окно времени — вокруг текущего момента, статус active, чтобы API принимал отметки сразу.
+db_lesson = Lesson.find_or_initialize_by(subject: "Базы данных", teacher: teacher)
+db_lesson.assign_attributes(
+  lesson_type: "lecture",
+  room: room_301,
+  starts_at: Time.current - 10.minutes,
+  ends_at: Time.current + 40.minutes,
+  status: "active"
+)
+db_lesson.save!
+
+ruby_lesson = Lesson.find_or_initialize_by(subject: "Программирование на Ruby", teacher: teacher)
+ruby_lesson.assign_attributes(
+  lesson_type: "practice",
+  room: room_202,
+  starts_at: Time.current - 10.minutes,
+  ends_at: Time.current + 40.minutes,
+  status: "active"
+)
+ruby_lesson.save!
+
+LessonGroup.find_or_create_by!(lesson: db_lesson, group: group_a)
+LessonGroup.find_or_create_by!(lesson: ruby_lesson, group: group_b)
+
+group_a_students = students.select { |s| s.group_id == group_a.id }
+group_b_students = students.select { |s| s.group_id == group_b.id }
+
+group_a_students.each { |s| LessonStudent.find_or_create_by!(lesson: db_lesson, student: s) }
+group_b_students.each { |s| LessonStudent.find_or_create_by!(lesson: ruby_lesson, student: s) }
+
+# API-токены: выдаются один раз, в базе хранится хеш.
+# Повторный запуск сида токены не перевыпускает.
+puts "=" * 78
+puts "Демо-данные созданы. Пароль для входа: #{password}"
+puts "-" * 78
+students.each do |student|
+  lesson = student.group_id == group_a.id ? db_lesson : ruby_lesson
+
+  if student.apiToken.blank?
+    raw = SecureRandom.urlsafe_base64(32)
+    student.update!(apiToken: Digest::SHA256.hexdigest(raw))
+    token_info = raw
+  else
+    token_info = "уже выдан (хранится хешем)"
+  end
+
+  puts "#{student.group.name} | #{student.full_name}"
+  puts "  login: #{student.login}"
+  puts "  email: #{student.email_address}"
+  puts "  lesson: #{lesson.subject} (id=#{lesson.id}, аудитория #{lesson.room.building}-#{lesson.room.number})"
+  puts "  token: #{token_info}"
+  puts "-" * 78
 end
-
-student2 = User.find_or_create_by!(email_address: "student2@example.com") do |u|
-  u.login = "student2"
-  u.full_name = "Пётр Петров"
-  u.password = "Demo12345!"
-  u.role = "student"
-  u.group = group1
-end
-
-student3 = User.find_or_create_by!(email_address: "student3@example.com") do |u|
-  u.login = "student3"
-  u.full_name = "Анна Соколова"
-  u.password = "Demo12345!"
-  u.role = "student"
-  u.group = group2
-end
-
-# пара
-lesson = Lesson.find_or_create_by!(subject: "Базы данных", teacher: teacher, room: room1, starts_at: Time.current.beginning_of_day + 10.hours) do |l|
-  l.lesson_type = "lecture"
-  l.ends_at = l.starts_at + 90.minutes
-  l.status = "scheduled"
-end
-
-# группы на паре
-LessonGroup.find_or_create_by!(lesson: lesson, group: group1)
-LessonGroup.find_or_create_by!(lesson: lesson, group: group2)
-
-# ожидаемые студенты
-[student1, student2, student3].each do |student|
-  LessonStudent.find_or_create_by!(lesson: lesson, student: student)
-end
-
-puts "Seed completed successfully!"
+puts "Teacher: #{teacher.email_address} (пароль #{password})"
+puts "=" * 78

@@ -1,7 +1,7 @@
 <h1>Текущая пара</h1>
 
 <p>
-    Дисциплина: <%= @lesson.subject%> (<%= @lesson.lesson_type%>) | Время: <%= @lesson.starts_at %> – <%= @lesson.ends_at %> | Аудитория: <%= @lesson.room.number%>
+    Дисциплина: <%= @lesson.subject%> (<%= @lesson.lesson_type%>) | Время: <%= @lesson.starts_at %> – <%= @lesson.ends_at %> | Аудитория: <%= "#{@lesson.room.building}-#{@lesson.room.number}" %>
 </p>
 
 <form action="/pages/download_csv" method="get" data-turbo="false">
